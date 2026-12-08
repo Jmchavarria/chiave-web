@@ -69,4 +69,6 @@ export abstract class VaultRepository {
   abstract update(id: number, input: UpdateVaultProps): Promise<ApiResponse<VaultModel>>;
 
   abstract findById(id: number): Promise<ApiResponse<VaultModel>>;
+
+  abstract findArchived(): Promise<PaginatedApiResponse<VaultModel>>;
 }

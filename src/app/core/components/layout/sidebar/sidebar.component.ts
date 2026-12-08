@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  heroArchiveBoxSolid,
   heroArrowRightOnRectangleSolid,
   heroBoltSolid,
   heroCog6ToothSolid,
@@ -12,6 +13,7 @@ import {
   heroPlusSolid,
   heroShieldCheckSolid,
   heroStarSolid,
+  heroTrashSolid,
 } from '@ng-icons/heroicons/solid';
 
 interface NavItem {
@@ -32,6 +34,7 @@ interface NavSection {
   imports: [RouterLink, RouterLinkActive, NgIcon],
   providers: [
     provideIcons({
+      heroArchiveBoxSolid,
       heroArrowRightOnRectangleSolid,
       heroBoltSolid,
       heroCog6ToothSolid,
@@ -42,6 +45,7 @@ interface NavSection {
       heroPlusSolid,
       heroShieldCheckSolid,
       heroStarSolid,
+      heroTrashSolid,
     }),
   ],
   templateUrl: './sidebar.component.html',
@@ -68,22 +72,16 @@ export class SidebarComponent {
       title: 'Vault',
       items: [
         { label: 'All items', icon: 'heroLockClosedSolid', link: '/app/vault', exact: true },
-        { label: 'Favorites', icon: 'heroStarSolid', link: '/vault/favorites' },
-      ],
-    },
-    {
-      title: 'Categories',
-      items: [
-        { label: 'Logins', icon: 'heroGlobeAltSolid', link: '/vault/logins' },
-        { label: 'Cards', icon: 'heroCreditCardSolid', link: '/vault/cards' },
-        { label: 'Secure notes', icon: 'heroDocumentTextSolid', link: '/vault/notes' },
+        { label: 'Favorites', icon: 'heroStarSolid', link: '/app/favorites' },
+        { label: 'Archived', icon: 'heroArchiveBoxSolid', link: '/app/archived' },
+        { label: 'Trash', icon: 'heroTrashSolid', link: '/app/trash' },
       ],
     },
     {
       title: 'Tools',
       items: [
-        { label: 'Password generator', icon: 'heroBoltSolid', link: '/generator' },
-        { label: 'Security check', icon: 'heroShieldCheckSolid', link: '/security' },
+        { label: 'Password generator', icon: 'heroBoltSolid', link: '/app/password-generator' },
+        { label: 'Security check', icon: 'heroShieldCheckSolid', link: '/app/security-check' },
       ],
     },
   ];

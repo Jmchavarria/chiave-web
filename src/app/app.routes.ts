@@ -62,6 +62,35 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'favorites',
+        loadComponent: () =>
+          import('./features/favorites/presentation/pages/favorites.component').then(
+            (m) => m.FavoritesComponent,
+          ),
+      },
+      {
+        path: 'password-generator',
+        loadComponent: () =>
+          import('./features/password-generator/presentation/pages/password-generator.component').then(
+            (m) => m.PasswordGeneratorComponent,
+          ),
+      },
+      {
+        path: 'security-check',
+        loadComponent: () =>
+          import('./features/security-check/presentation/pages/security-check.component').then(
+            (m) => m.SecurityCheckComponent,
+          ),
+      },
+      {
+        path: 'archived',
+        loadComponent: () =>
+          import('./features/archived/presentation/pages/archived.component').then(
+            (m) => m.ArchivedComponent,
+          ),
+      },
+
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: 'vault',

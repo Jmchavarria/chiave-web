@@ -12,17 +12,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { AuthService } from '../../../../shared/services/auth.service';
 import { VaultModel } from '../../domain/models/vault.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class VaultHttpRepository implements VaultRepository {
-  constructor(
-    private readonly http: HttpClient,
-    private readonly authService: AuthService,
-  ) {}
+  constructor(private readonly http: HttpClient) {}
 
   private readonly baseUrl = `${environment.apiUrl}/vault`;
 
@@ -56,5 +52,11 @@ export class VaultHttpRepository implements VaultRepository {
 
   async findById(id: number): Promise<ApiResponse<VaultModel>> {
     return await firstValueFrom(this.http.get<ApiResponse<VaultModel>>(`${this.baseUrl}/${id}`));
+  }
+
+  async findArchived(): Promise<PaginatedApiResponse<VaultModel>> {
+    return await firstValueFrom(
+      this.http.get<PaginatedApiResponse<VaultModel>>(`${this.baseUrl}/archived`),
+    );
   }
 }

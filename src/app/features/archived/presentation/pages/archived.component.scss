@@ -1,0 +1,257 @@
+$lime: var(--chv-lime, #dde392);
+$black: var(--chv-black, #080705);
+
+:host {
+  display: block;
+}
+
+.archived {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  color: #fff;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  &__title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  &__sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(64, 67, 78, 0.14);
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(64, 67, 78, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: $lime;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  &__name,
+  &__meta {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &__meta {
+    margin-top: 2px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  &__date {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    text-align: right;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+
+    &__date {
+      display: none;
+    }
+  }
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  &--ok {
+    color: $lime;
+  }
+
+  &--restore {
+    color: rgba(221, 227, 146, 0.78);
+
+    &:hover {
+      background: rgba(221, 227, 146, 0.12);
+      color: $lime;
+    }
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 64px 16px;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  text-align: center;
+
+  &__icon {
+    color: $lime;
+  }
+
+  &__title {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 143, 126, 0.4);
+  background: rgba(255, 143, 126, 0.1);
+  color: #ff8f7e;
+
+  &__text {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  &__btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 143, 126, 0.5);
+    border-radius: 10px;
+    background: transparent;
+    color: #ff8f7e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.row--skeleton {
+  pointer-events: none;
+}
+
+.skeleton {
+  display: inline-block;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  animation: pulse 1.4s ease-in-out infinite;
+
+  &--avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  &--line {
+    height: 14px;
+    width: 55%;
+  }
+
+  &--pill {
+    height: 24px;
+    width: 72px;
+    border-radius: 999px;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  .icon-btn {
+    transition: none;
+  }
+}

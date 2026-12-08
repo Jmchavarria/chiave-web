@@ -1,0 +1,103 @@
+<section class="security">
+  <header class="head">
+    <div>
+      <h1 class="head__title">Security check</h1>
+      <p class="head__sub">Audit your vault items for weak, reused, or outdated entries</p>
+    </div>
+
+    <div class="head__actions">
+      <button
+        type="button"
+        class="btn btn--ghost"
+        (click)="loadItems()"
+        [disabled]="isLoading()"
+      >
+        <ng-icon name="heroArrowPathSolid" size="16" />
+        <span>Re-scan</span>
+      </button>
+
+      <a routerLink="/app/password-generator" class="btn">
+        <ng-icon name="heroBoltSolid" size="16" />
+        <span>Generate password</span>
+      </a>
+    </div>
+  </header>
+
+  @if (serverError()) {
+    <div class="alert" role="alert">
+      <p class="alert__text">{{ serverError() }}</p>
+      <button type="button" class="alert__btn" (click)="loadItems()">Try again</button>
+    </div>
+  } @else if (isLoading() && items().length === 0) {
+    <div class="card">
+      <div class="skeleton skeleton--line"></div>
+      <div class="skeleton skeleton--line skeleton--short"></div>
+    </div>
+  } @else {
+    <div class="summary">
+      <div class="card score" [attr.data-status]="scoreStatus()">
+        <span class="score__label">Health score</span>
+        <strong class="score__value">{{ report().score }}%</strong>
+        <span class="score__meta">{{ report().totalAnalyzed }} items checked</span>
+      </div>
+
+      <div class="metrics">
+        <div class="card metric">
+          <span class="metric__value">{{ report().weakCount }}</span>
+          <span class="metric__label">Weak passwords</span>
+        </div>
+        <div class="card metric">
+          <span class="metric__value">{{ report().reusedCount }}</span>
+          <span class="metric__label">Reused passwords</span>
+        </div>
+        <div class="card metric">
+          <span class="metric__value">{{ report().staleCount }}</span>
+          <span class="metric__label">Needs review</span>
+        </div>
+      </div>
+    </div>
+
+    @if (report().issues.length === 0) {
+      <div class="card empty">
+        <ng-icon name="heroShieldCheckSolid" size="30" class="empty__icon--ok" />
+        <p class="empty__title">Your vault looks healthy</p>
+        <p class="empty__text">No weak, reused, or outdated items were detected.</p>
+      </div>
+    } @else {
+      <ul class="list" aria-label="Security findings">
+        @for (issue of report().issues; track issue.item.id + '-' + issue.type) {
+          <li
+            class="row"
+            (click)="openEdit(issue.item)"
+            style="cursor: pointer"
+            title="Click to review or update"
+          >
+            <span class="row__avatar" aria-hidden="true">{{ initial(issue.item) }}</span>
+
+            <div class="row__main">
+              <p class="row__name">{{ issue.item.title }}</p>
+              <p class="row__meta">
+                {{ typeLabels[issue.item.type] ?? issue.item.type }} · {{ issue.detail }}
+              </p>
+            </div>
+
+            <span class="badge" [attr.data-type]="issue.type">{{ issue.label }}</span>
+
+            <span class="row__date">{{ issue.item.updatedAt | date: 'MMM d, y' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+@if (modalState.mode() !== null) {
+  <app-modal
+    size="lg"
+    [title]="modalState.header().title"
+    [description]="modalState.header().description"
+    (onCancel)="modalState.close()"
+  >
+    <app-new-item-form (saved)="saveVault($event)" (cancelled)="modalState.close()" />
+  </app-modal>
+}
