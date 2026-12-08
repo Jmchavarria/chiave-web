@@ -71,4 +71,17 @@ export abstract class VaultRepository {
   abstract findById(id: number): Promise<ApiResponse<VaultModel>>;
 
   abstract findArchived(): Promise<PaginatedApiResponse<VaultModel>>;
+
+  abstract setArchived(id: number): Promise<ApiResponse<VaultModel>>;
+
+  abstract findTrash(): Promise<PaginatedApiResponse<VaultModel>>;
+
+  abstract unarchive(id: number): Promise<ApiResponse<VaultModel>>;
+
+  abstract softDelete(id: number): Promise<void>;
+
+  abstract deletePermanent(id: number): Promise<void>;
+  
+  abstract restore(id: number): Promise<void>;
+
 }

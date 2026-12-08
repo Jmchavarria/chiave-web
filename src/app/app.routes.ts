@@ -89,6 +89,13 @@ export const routes: Routes = [
             (m) => m.ArchivedComponent,
           ),
       },
+      {
+        path: 'trash',
+        loadComponent: () =>
+          import('./features/trash/presentation/pages/trash.component').then(
+            (m) => m.TrashComponent,
+          ),
+      },
 
       {
         path: '',

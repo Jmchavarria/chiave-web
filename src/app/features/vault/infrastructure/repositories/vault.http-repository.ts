@@ -59,4 +59,34 @@ export class VaultHttpRepository implements VaultRepository {
       this.http.get<PaginatedApiResponse<VaultModel>>(`${this.baseUrl}/archived`),
     );
   }
+
+  async setArchived(id: number): Promise<ApiResponse<VaultModel>> {
+    return await firstValueFrom(
+      this.http.patch<ApiResponse<VaultModel>>(`${this.baseUrl}/archive/${id}`, null),
+    );
+  }
+
+  async findTrash(): Promise<PaginatedApiResponse<VaultModel>> {
+    return await firstValueFrom(
+      this.http.get<PaginatedApiResponse<VaultModel>>(`${this.baseUrl}/trash`),
+    );
+  }
+
+  async unarchive(id: number): Promise<ApiResponse<VaultModel>> {
+    return await firstValueFrom(
+      this.http.patch<ApiResponse<VaultModel>>(`${this.baseUrl}/unarchive/${id}`, null),
+    );
+  }
+
+  async softDelete(id: number): Promise<void> {
+    return await firstValueFrom(this.http.delete<void>(`${this.baseUrl}/soft-delete/${id}`));
+  }
+
+  async restore(id: number): Promise<void> {
+    return await firstValueFrom(this.http.patch<void>(`${this.baseUrl}/restore/${id}`, null));
+  }
+
+  async deletePermanent(id: number): Promise<void> {
+    return await firstValueFrom(this.http.delete<void>(`${this.baseUrl}/${id}`));
+  }
 }

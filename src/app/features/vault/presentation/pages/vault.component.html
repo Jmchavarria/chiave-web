@@ -155,6 +155,18 @@
                 size="18"
               />
             </button>
+
+            
+            <!-- Archivar -->
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="archiveItem(item)"
+              aria-label="Archive {{ item.title }}"
+              title="Archive"
+            >
+              <ng-icon name="heroArchiveBoxSolid" size="18" />
+            </button>
           </div>
         </article>
       } @empty {

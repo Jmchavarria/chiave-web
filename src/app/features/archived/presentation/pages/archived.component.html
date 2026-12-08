@@ -3,7 +3,8 @@
     <div>
       <h1 class="head__title">Archived</h1>
       <p class="head__sub" aria-live="polite">
-        {{ archivedItems().total }} {{ archivedItems().total === 1 ? 'archived item' : 'archived items' }}
+        {{ archivedItems().total }}
+        {{ archivedItems().total === 1 ? 'archived item' : 'archived items' }}
       </p>
     </div>
   </header>
@@ -64,10 +65,10 @@
 
             <button
               type="button"
-              class="icon-btn icon-btn--restore"
+              class="icon-btn icon-btn--unarchive"
               (click)="unarchive(item, $event)"
-              aria-label="Restore {{ item.title }}"
-              title="Restore item"
+              [attr.aria-label]="'Desarchivar ' + item.title"
+              title="Desarchivar elemento"
             >
               <ng-icon name="heroArrowUturnLeftSolid" size="16" />
             </button>

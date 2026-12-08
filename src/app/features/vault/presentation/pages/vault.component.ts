@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, OnInit, signal } from '@a
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  heroArchiveBoxSolid,
   heroCheckSolid,
   heroChevronDownSolid,
   heroClipboardDocumentSolid,
@@ -37,6 +38,7 @@ import { FolderModel } from '../../../folders/domain/models/folder.model';
 import { GetAllFoldersByUserUseCase } from '../../../folders/application/get-folder-by-users/get-folders-by-user.use-case';
 import { VAULT_TYPE_LABELS } from '../../constants/vault.constants';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { MarkVaultAsArchivedUseCase } from '../../application/use-cases/mark-vault-as-archived/mark-vault-as-archived.use-case';
 
 interface UiFolder {
   id: number;
@@ -66,6 +68,7 @@ interface UiFolder {
       heroStarSolid,
       heroPlusSolid,
       heroXMarkSolid,
+      heroArchiveBoxSolid,
     }),
   ],
   templateUrl: './vault.component.html',
@@ -79,6 +82,7 @@ export class VaultComponent implements OnInit {
   isLoading = signal<boolean>(false);
   foldersOpen = signal<boolean>(true);
   moveItem = signal<boolean>(false);
+  private readonly pendingArchive = new Set<number>();
 
   constructor(
     private readonly findVaultByUserIdUseCase: FindVaultByUserIdUseCase,
@@ -89,6 +93,7 @@ export class VaultComponent implements OnInit {
     private readonly getAllFoldersByUserUseCase: GetAllFoldersByUserUseCase,
     protected readonly modalState: VaultModalService,
     private readonly toastService: ToastService,
+    private readonly markVaultAsArchivedUseCase: MarkVaultAsArchivedUseCase,
   ) {
     this.user = this.authService.currentUser();
   }
@@ -162,6 +167,30 @@ export class VaultComponent implements OnInit {
     // const count = this.visibleItems().length;
     // return `${this.pageTitle()}: ${count} ${count === 1 ? 'item' : 'items'}`;
   });
+
+  async archiveItem(item: VaultModel): Promise<void> {
+    if (this.pendingArchive.has(item.id)) return;
+    this.pendingArchive.add(item.id);
+
+    const previousState = this.vaultItems();
+
+    this.vaultItems.update((page) => ({
+      ...page,
+      data: page.data.filter((entry) => entry.id !== item.id),
+      total: Math.max(0, page.total - 1),
+    }));
+
+    try {
+      await this.markVaultAsArchivedUseCase.execute(item.id);
+      this.toastService.success('Elemento archivado correctamente');
+    } catch (error) {
+      console.error('Error al archivar vault item:', error);
+      this.vaultItems.set(previousState);
+      this.toastService.error('No se pudo archivar el elemento');
+    } finally {
+      this.pendingArchive.delete(item.id);
+    }
+  }
 
   toggleFolders() {
     this.foldersOpen.update((currentValue) => !currentValue);

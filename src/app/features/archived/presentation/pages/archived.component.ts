@@ -11,18 +11,16 @@ import {
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { NewItemFormComponent } from '../../../vault/presentation/components/new-item.form.component';
 import { VaultModalService } from '../../../vault/services/vault-modal.service';
+import { FindVaultArchivedUseCase } from '../../../vault/application/use-cases/find-vault-archived/find-archived.use-case';
 import { UpdateVaultUseCase } from '../../../vault/application/use-cases/update-vault/update-vault.use-case';
+import { UnarchiveVaultUseCase } from '../../../vault/application/use-cases/unarchive-vault/unarchive-vault.use-case';
 import { CreateVaultProps } from '../../../vault/domain/repositories/vault.repository';
 import { VaultModel } from '../../../vault/domain/models/vault.model';
 import { VAULT_TYPE_LABELS } from '../../../vault/constants/vault.constants';
-import {
-  ApiResponse,
-  PaginatedApiResponse,
-} from '../../../../core/interfaces/api-response.interface';
+import { PaginatedApiResponse } from '../../../../core/interfaces/api-response.interface';
 import { AuthService } from '../../../../shared/services/auth.service';
 import { UserModel } from '../../../users/domain/models/user.model';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { FindVaultArchivedUseCase } from '../../../vault/application/use-cases/find-vault-archived/find-archived.use-case';
 
 @Component({
   selector: 'app-archived',
@@ -63,6 +61,7 @@ export class ArchivedComponent implements OnInit {
   constructor(
     private readonly findVaultArchivedUseCase: FindVaultArchivedUseCase,
     private readonly updateVaultUseCase: UpdateVaultUseCase,
+    private readonly unarchiveVaultUseCase: UnarchiveVaultUseCase,
     private readonly authService: AuthService,
     protected readonly modalState: VaultModalService,
     private readonly toastService: ToastService,
@@ -148,15 +147,12 @@ export class ArchivedComponent implements OnInit {
     });
 
     try {
-      await this.updateVaultUseCase.execute({
-        id: item.id,
-        data: { isArchived: false } as Partial<CreateVaultProps>,
-      });
-      this.toastService.success('Elemento restaurado de archivados');
+      await this.unarchiveVaultUseCase.execute(item.id);
+      this.toastService.success('Elemento desarchivado correctamente');
     } catch (error) {
-      console.error('Error al restaurar elemento:', error);
+      console.error('Error al desarchivar elemento:', error);
       this.archivedItems.set(previousState);
-      this.toastService.error('No se pudo restaurar el elemento.');
+      this.toastService.error('No se pudo desarchivar el elemento.');
     } finally {
       this.pendingRestore.delete(item.id);
     }

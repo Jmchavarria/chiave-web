@@ -1,0 +1,84 @@
+<section class="trash">
+  <header class="head">
+    <div>
+      <h1 class="head__title">Trash</h1>
+      <p class="head__sub" aria-live="polite">
+        {{ trashItems().total }} {{ trashItems().total === 1 ? 'item in trash' : 'items in trash' }}
+      </p>
+    </div>
+  </header>
+
+  @if (serverError()) {
+    <div class="alert" role="alert">
+      <p class="alert__text">{{ serverError() }}</p>
+      <button type="button" class="alert__btn" (click)="loadTrash()">Retry</button>
+    </div>
+  } @else if (isLoading() && trashItems().data.length === 0) {
+    <ul class="list list--skeleton" aria-hidden="true">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <li class="row row--skeleton">
+          <span class="skeleton skeleton--avatar"></span>
+          <span class="skeleton skeleton--line"></span>
+          <span class="skeleton skeleton--pill"></span>
+        </li>
+      }
+    </ul>
+  } @else if (trashItems().data.length === 0) {
+    <div class="empty">
+      <ng-icon name="heroTrashSolid" size="30" class="empty__icon" />
+      <p class="empty__title">Trash is empty</p>
+      <p class="empty__text">Deleted items will stay here until restored or removed permanently.</p>
+    </div>
+  } @else {
+    <ul class="list" aria-label="Trash vault items">
+      @for (item of trashItems().data; track item.id) {
+        <li class="row">
+          <span class="row__avatar" aria-hidden="true">{{ initial(item) }}</span>
+
+          <div class="row__main">
+            <p class="row__name">{{ item.title }}</p>
+            <p class="row__meta">{{ typeLabels[item.type] ?? item.type }}</p>
+          </div>
+
+          <span class="row__date">{{ item.updatedAt | date: 'MMM d, y' }}</span>
+
+          <div class="row__actions">
+            <button
+              type="button"
+              class="icon-btn"
+              [class.icon-btn--ok]="copiedId() === item.id"
+              (click)="copy(item)"
+              [attr.aria-label]="copiedId() === item.id ? 'Copied' : 'Copy ' + item.title"
+              [title]="copiedId() === item.id ? 'Copied!' : 'Copy'"
+            >
+              <ng-icon
+                [name]="copiedId() === item.id ? 'heroCheckSolid' : 'heroClipboardDocumentSolid'"
+                size="16"
+              />
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn icon-btn--restore"
+              (click)="restoreItem(item)"
+              aria-label="Restore {{ item.title }}"
+              title="Restore item"
+            >
+              <ng-icon name="heroArrowUturnLeftSolid" size="16" />
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn icon-btn--danger"
+              (click)="deletePermanently(item)"
+              aria-label="Delete {{ item.title }} permanently"
+              title="Delete permanently"
+            >
+              <ng-icon name="heroTrashSolid" size="16" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
