@@ -1,12 +1,4 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  heroArrowUturnLeftSolid,
-  heroCheckSolid,
-  heroClipboardDocumentSolid,
-  heroTrashSolid,
-} from '@ng-icons/heroicons/solid';
-import { DatePipe } from '@angular/common';
 import { PaginatedApiResponse } from '../../../../core/interfaces/api-response.interface';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { AuthService } from '../../../../shared/services/auth.service';
@@ -15,32 +7,42 @@ import { VAULT_TYPE_LABELS } from '../../../vault/constants/vault.constants';
 import { VaultModel } from '../../../vault/domain/models/vault.model';
 import { FindTrashVaultUseCase } from '../../../vault/application/use-cases/find-trash-vault/find-trash-vault.use-case';
 import { UnarchiveVaultUseCase } from '../../../vault/application/use-cases/unarchive-vault/unarchive-vault.use-case';
+import { VaultItemListComponent } from '../../../vault/presentation/components/vault-item-list/vault-item-list.component';
 import { DeletePermanentVaultUseCase } from '../../../vault/application/use-cases/delete-vault/delete-permanent-vault.use.case';
-// Ajusta estas rutas y nombres según tus casos de uso de papelera:
+import {
+  VaultListActionsConfig,
+  VaultEmptyStateConfig,
+} from '../../../vault/presentation/components/vault-item-list/types/vault-item-list.types';
+
 @Component({
   selector: 'app-trash',
   standalone: true,
-  imports: [NgIcon, DatePipe],
-  providers: [
-    provideIcons({
-      heroArrowUturnLeftSolid,
-      heroCheckSolid,
-      heroClipboardDocumentSolid,
-      heroTrashSolid,
-    }),
-  ],
+  imports: [VaultItemListComponent],
   templateUrl: './trash.component.html',
   styleUrl: './trash.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrashComponent implements OnInit {
   readonly user: UserModel | null;
-  serverError = signal<string | null>(null);
+  readonly serverError = signal<string | null>(null);
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
-  isLoading = signal<boolean>(false);
+  readonly isLoading = signal<boolean>(false);
   readonly copiedId = signal<number | null>(null);
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly pendingIds = new Set<number>();
   readonly typeLabels = VAULT_TYPE_LABELS;
+
+  readonly listActions: VaultListActionsConfig = {
+    copy: true,
+    restore: true,
+    deletePermanent: true,
+  };
+
+  readonly emptyState: VaultEmptyStateConfig = {
+    icon: 'heroTrashSolid',
+    title: 'Trash is empty',
+    description: 'Deleted items will stay here until restored or removed permanently.',
+  };
 
   readonly trashItems = signal<PaginatedApiResponse<VaultModel>>({
     data: [],
@@ -101,7 +103,6 @@ export class TrashComponent implements OnInit {
     });
 
     try {
-      // Ajusta el argumento de execute(...) según la firma de tu caso de uso
       await this.unarchiveVaultUseCase.execute(item.id);
       this.toastService.success('Elemento restaurado correctamente');
     } catch (error) {
@@ -137,18 +138,16 @@ export class TrashComponent implements OnInit {
     }
   }
 
-  async copy(item: VaultModel): Promise<void> {
+  async copy(item: VaultModel, event?: Event): Promise<void> {
+    event?.stopPropagation();
     try {
       await navigator.clipboard.writeText(item.title);
       this.copiedId.set(item.id);
-      setTimeout(() => this.copiedId.set(null), 1500);
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedId.set(null), 1500);
     } catch {
       // portapapeles bloqueado
     }
-  }
-
-  initial(item: VaultModel): string {
-    return item.title.charAt(0).toUpperCase();
   }
 
   private showServerError(message: string): void {

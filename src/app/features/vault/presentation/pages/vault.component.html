@@ -2,7 +2,6 @@
   <header class="head">
     <div>
       <h1 class="head__title">{{ pageTitle() }}</h1>
-      <!-- <p class="head__sub">{{ visibleItems().length }} items protected in your vault</p> -->
     </div>
 
     <div class="head__actions">
@@ -13,16 +12,13 @@
     </div>
   </header>
 
-  <!-- Anuncian a lectores de pantalla los cambios de filtro -->
   <p class="sr-only" role="status" aria-live="polite">{{ statusMessage() }}</p>
-  <!-- <p class="sr-only" role="status" aria-live="polite">{{ folderFilterMessage() }}</p> -->
 
   <div class="workspace" [class.workspace--collapsed]="!foldersOpen()">
-    <!-- Barra lateral de carpetas (patrón disclosure para contraerla) -->
+    <!-- Barra lateral de carpetas -->
     <aside
       class="folders"
       [class.folders--collapsed]="!foldersOpen()"
-      +
       aria-labelledby="folders-title"
     >
       <div class="folders__head">
@@ -58,7 +54,6 @@
       <div id="folders-body" class="folders__body" [hidden]="!foldersOpen()">
         <ul class="folders__list">
           <li>
-            <!-- BOTON DE ALL ITEMS -->
             <button
               type="button"
               class="folder"
@@ -85,8 +80,6 @@
               >
                 <ng-icon name="heroFolderSolid" size="18" aria-hidden="true" />
                 <span class="folder__name">{{ folder.name }}</span>
-                <!-- <span class="folder__count" aria-hidden="true">{{ countIn(folder.id) }}</span> -->
-                <!-- <span class="sr-only">, {{ countIn(folder.id) }} items</span> -->
               </button>
             </li>
           }
@@ -100,91 +93,24 @@
       </div>
     </aside>
 
-    <div class="list">
-      @for (item of visibleItems(); track item.id) {
-        <article class="row" (click)="openEdit(item)" style="cursor: pointer" title="Click to edit">
-          <span class="row__avatar" aria-hidden="true">{{ initial(item) }}</span>
-
-          <div class="row__main">
-            <p class="row__name">{{ item.title }}</p>
-            <p class="row__user">
-              {{ user?.email }}
-            </p>
-          </div>
-
-          <span class="row__category">{{ typeLabels[item.type] }}</span>
-
-          <span class="row__date">{{ item.updatedAt | date: 'MMM d, y' }}</span>
-
-          <div class="row__actions" (click)="$event.stopPropagation()">
-            <!-- Mover a carpeta -->
-            <button
-              type="button"
-              class="icon-btn"
-              [id]="'move-' + item.id"
-              (click)="openMove(); selectedItem.set(item)"
-              aria-label="Move to folder"
-              title="Move to folder"
-            >
-              <ng-icon name="heroFolderArrowDownSolid" size="18" />
-            </button>
-
-            <!-- Marcar / desmarcar favorito -->
-            <button
-              type="button"
-              class="icon-btn"
-              [class.icon-btn--on]="item.isFavorite"
-              (click)="toggleFavorite(item)"
-              [attr.aria-pressed]="item.isFavorite"
-              [attr.aria-label]="item.isFavorite ? 'Remove from favorites' : 'Add to favorites'"
-              [title]="item.isFavorite ? 'Remove from favorites' : 'Add to favorites'"
-            >
-              <ng-icon name="heroStarSolid" size="18" />
-            </button>
-
-            <button
-              type="button"
-              class="icon-btn"
-              [class.icon-btn--ok]="copiedId() === item.id"
-              (click)="copy(item)"
-              aria-label="Copy"
-              [title]="copiedId() === item.id ? 'Copied' : 'Copy'"
-            >
-              <ng-icon
-                [name]="copiedId() === item.id ? 'heroCheckSolid' : 'heroClipboardDocumentSolid'"
-                size="18"
-              />
-            </button>
-
-            
-            <!-- Archivar -->
-            <button
-              type="button"
-              class="icon-btn"
-              (click)="archiveItem(item)"
-              aria-label="Archive {{ item.title }}"
-              title="Archive"
-            >
-              <ng-icon name="heroArchiveBoxSolid" size="18" />
-            </button>
-          </div>
-        </article>
-      } @empty {
-        <div class="empty">
-          <ng-icon
-            [name]="selectedFolderId() !== null ? 'heroFolderSolid' : 'heroMagnifyingGlassSolid'"
-            size="28"
-          />
-          @if (selectedFolderId() !== null) {
-            <p class="empty__title">This folder is empty</p>
-            <p class="empty__text">Use the folder button on any item to move it here.</p>
-          } @else {
-            <p class="empty__title">Nothing found</p>
-            <p class="empty__text">Try another search or add your first item.</p>
-          }
-        </div>
-      }
-    </div>
+    <!-- Listado reutilizable -->
+    <app-vault-item-list
+      [items]="visibleItems()"
+      [isLoading]="isLoading()"
+      [error]="serverError()"
+      [copiedId]="copiedId()"
+      [typeLabels]="typeLabels"
+      [clickableRows]="true"
+      [actions]="listActions"
+      [emptyState]="emptyState()"
+      (retry)="loadVaultItems()"
+      (itemClick)="openEdit($event)"
+      (moveToFolder)="openMove(); selectedItem.set($event)"
+      (toggleFavorite)="toggleFavorite($event)"
+      (copy)="copy($event.item, $event.event)"
+      (archive)="archiveItem($event)"
+      (moveToTrash)="moveToTrash($event)"
+    />
   </div>
 </section>
 
@@ -247,6 +173,7 @@
   </app-modal>
 }
 
+<!-- Modal: mover a carpeta -->
 @if (moveItem()) {
   <app-modal
     size="sm"

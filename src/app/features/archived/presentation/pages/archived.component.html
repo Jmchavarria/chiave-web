@@ -9,74 +9,20 @@
     </div>
   </header>
 
-  @if (serverError()) {
-    <div class="alert" role="alert">
-      <p class="alert__text">{{ serverError() }}</p>
-      <button type="button" class="alert__btn" (click)="loadArchived()">Retry</button>
-    </div>
-  } @else if (isLoading() && archivedItems().data.length === 0) {
-    <ul class="list list--skeleton" aria-hidden="true">
-      @for (_ of [1, 2, 3, 4]; track $index) {
-        <li class="row row--skeleton">
-          <span class="skeleton skeleton--avatar"></span>
-          <span class="skeleton skeleton--line"></span>
-          <span class="skeleton skeleton--pill"></span>
-        </li>
-      }
-    </ul>
-  } @else if (archivedItems().data.length === 0) {
-    <div class="empty">
-      <ng-icon name="heroArchiveBoxSolid" size="30" class="empty__icon" />
-      <p class="empty__title">No archived items yet</p>
-      <p class="empty__text">Items you archive from your vault will appear here.</p>
-    </div>
-  } @else {
-    <ul class="list" aria-label="Archived vault items">
-      @for (item of archivedItems().data; track item.id) {
-        <li
-          class="row"
-          (click)="openEdit(item)"
-          style="cursor: pointer"
-          title="Click to inspect or edit"
-        >
-          <span class="row__avatar" aria-hidden="true">{{ initial(item) }}</span>
-
-          <div class="row__main">
-            <p class="row__name">{{ item.title }}</p>
-            <p class="row__meta">{{ typeLabels[item.type] ?? item.type }}</p>
-          </div>
-
-          <span class="row__date">{{ item.updatedAt | date: 'MMM d, y' }}</span>
-
-          <div class="row__actions" (click)="$event.stopPropagation()">
-            <button
-              type="button"
-              class="icon-btn"
-              [class.icon-btn--ok]="copiedId() === item.id"
-              (click)="copy(item, $event)"
-              [attr.aria-label]="copiedId() === item.id ? 'Copied' : 'Copy ' + item.title"
-              [title]="copiedId() === item.id ? 'Copied!' : 'Copy'"
-            >
-              <ng-icon
-                [name]="copiedId() === item.id ? 'heroCheckSolid' : 'heroClipboardDocumentSolid'"
-                size="16"
-              />
-            </button>
-
-            <button
-              type="button"
-              class="icon-btn icon-btn--unarchive"
-              (click)="unarchive(item, $event)"
-              [attr.aria-label]="'Desarchivar ' + item.title"
-              title="Desarchivar elemento"
-            >
-              <ng-icon name="heroArrowUturnLeftSolid" size="16" />
-            </button>
-          </div>
-        </li>
-      }
-    </ul>
-  }
+  <app-vault-item-list
+    [items]="archivedItems().data"
+    [isLoading]="isLoading()"
+    [error]="serverError()"
+    [copiedId]="copiedId()"
+    [typeLabels]="typeLabels"
+    [clickableRows]="true"
+    [actions]="listActions"
+    [emptyState]="emptyState"
+    (retry)="loadArchived()"
+    (itemClick)="openEdit($event)"
+    (copy)="copy($event.item, $event.event)"
+    (unarchive)="unarchive($event.item, $event.event)"
+  />
 </section>
 
 @if (modalState.mode() !== null) {

@@ -1,19 +1,5 @@
 $lime: var(--chv-lime, #dde392);
-$black: var(--chv-black, #080705);
-$danger: var(--chv-danger, #ff8f7e);
-
-// Visualmente oculto pero leído por lectores de pantalla
-@mixin visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+$danger: #ff8f7e;
 
 :host {
   display: block;
@@ -23,20 +9,14 @@ $danger: var(--chv-danger, #ff8f7e);
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   color: #fff;
 }
 
-.sr-only {
-  @include visually-hidden;
-}
-
-// ── Encabezado ─────────────────────────────────────
 .head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 
@@ -48,425 +28,106 @@ $danger: var(--chv-danger, #ff8f7e);
     letter-spacing: -0.03em;
   }
 
-  &__sub {
-    margin: 6px 0 0;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  // buscador + botón "New item"
   &__actions {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-
-    .search {
-      flex: 1 1 220px;
-    }
   }
 }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 340px;
-  height: 46px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(64, 67, 78, 0.28);
-  color: rgba(255, 255, 255, 0.55);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-
-  &:focus-within {
-    border-color: $lime;
-    box-shadow: 0 0 0 4px rgba(221, 227, 146, 0.16);
-    color: $lime;
-  }
-
-  &__input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: #fff;
-    font: inherit;
-    font-size: 15px;
-
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.45);
-    }
-  }
-}
-
-// ── Botón principal ────────────────────────────────
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: $lime;
-  color: $black;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    transform 0.15s;
-
-  &:hover {
-    background: #e8edb0;
-    transform: translateY(-1px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 2px;
-  }
-
-  // estado deshabilitado (botones de los modales)
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-// botón secundario, sin variables para que funcione dentro del modal
-.btn--ghost {
-  background: transparent;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: none;
-
-  &:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.06);
-    transform: none;
-  }
-}
-
-// ── Bento ──────────────────────────────────────────
-.bento {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 16px;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr 1fr;
-
-    .tile--main {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 560px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.tile {
-  position: relative;
-  overflow: hidden;
-  padding: 22px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(180deg, rgba(64, 67, 78, 0.38), rgba(64, 67, 78, 0.14));
-
-  &__icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-bottom: 18px;
-    border-radius: 12px;
-    background: rgba(221, 227, 146, 0.12);
-    color: $lime;
-  }
-
-  &__label {
-    margin: 0;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  &__value {
-    margin: 4px 0 0;
-    font-size: 40px;
-    line-height: 1;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-  }
-
-  &__hint {
-    margin: 10px 0 0;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  // tarjeta principal destacada en lima
-  &--main {
-    background: $lime;
-    border-color: transparent;
-    color: $black;
-
-    .tile__icon {
-      background: rgba(8, 7, 5, 0.12);
-      color: $black;
-    }
-
-    .tile__label,
-    .tile__hint {
-      color: rgba(8, 7, 5, 0.65);
-    }
-  }
-}
-
-// ── Disposición: barra de carpetas + lista ─────────
 .workspace {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  transition: grid-template-columns 0.2s;
 
-  // barra contraída: queda una columna angosta de iconos
   &--collapsed {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 180px minmax(0, 1fr);
   }
 
-  // pantallas angostas: la barra se apila encima de la lista
   @media (max-width: 860px) {
     grid-template-columns: minmax(0, 1fr);
-
-    &--collapsed {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 }
 
-// ── Barra lateral de carpetas ──────────────────────
 .folders {
-  position: sticky;
-  top: 16px;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100dvh - 32px);
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(64, 67, 78, 0.14);
+  padding: 14px;
 
   &__head {
-    flex: none;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   &__toggle {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 0 12px;
     border: 0;
-    border-radius: 12px;
     background: transparent;
     color: #fff;
     font: inherit;
     font-size: 14px;
     font-weight: 600;
-    text-align: left;
     cursor: pointer;
-    transition: background-color 0.15s;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    &:focus-visible {
-      outline: 2px solid $lime;
-      outline-offset: 2px;
-    }
+    padding: 4px;
   }
 
   &__chevron {
-    flex: none;
-    display: inline-flex;
-    transition: transform 0.2s;
+    transition: transform 0.15s ease;
   }
 
-  // nuevo folder: botón de solo icono (nombre accesible vía aria-label)
+  &--collapsed &__chevron {
+    transform: rotate(-90deg);
+  }
+
   &__add {
-    flex: none;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px dashed rgba(255, 255, 255, 0.22);
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 10px;
     background: transparent;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.65);
     cursor: pointer;
-    transition: background-color 0.15s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    &:focus-visible {
-      outline: 2px solid $lime;
-      outline-offset: 2px;
-    }
-  }
-
-  &__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 4px 8px 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-
-    &[hidden] {
-      display: none;
-    }
-  }
-
-  // filtro de carpetas (solo con muchas)
-  &__search {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    margin: 8px 0 4px;
-    padding: 0 12px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.04);
-    color: rgba(255, 255, 255, 0.55);
-    transition:
-      border-color 0.15s,
-      box-shadow 0.15s;
-
-    &:focus-within {
-      border-color: $lime;
-      box-shadow: 0 0 0 3px rgba(221, 227, 146, 0.16);
+      background: rgba(255, 255, 255, 0.08);
       color: $lime;
     }
   }
 
-  &__filter {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: #fff;
-    font: inherit;
-    font-size: 14px;
-
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.45);
-    }
+  &__body {
+    margin-top: 10px;
   }
 
-  // la lista scrollea por dentro; la barra queda fija mientras scrolleas la página
   &__list {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    align-content: start;
-    gap: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     margin: 0;
-    padding: 6px 0 0;
-    overflow-y: auto;
+    padding: 0;
     list-style: none;
-    scrollbar-width: thin;
-    scrollbar-color: #40434e transparent;
   }
 
   &__hint {
-    flex: none;
-    margin: 10px 12px 2px;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-}
-
-// El chevron indica la acción: ‹ contraer / › expandir (en pantalla angosta: ˅ / ›)
-.folders__toggle[aria-expanded='true'] .folders__chevron {
-  transform: rotate(90deg);
-}
-
-.folders__toggle[aria-expanded='false'] .folders__chevron {
-  transform: rotate(-90deg);
-}
-
-// Rail contraído (solo en escritorio): dos botones de icono apilados
-@media (min-width: 861px) {
-  .folders--collapsed {
-    .folders__head {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .folders__toggle {
-      flex: none;
-      width: 40px;
-      padding: 0;
-      justify-content: center;
-    }
-
-    // el nombre "Folders" sigue ahí para lectores de pantalla, solo se oculta a la vista
-    .folders__label {
-      @include visually-hidden;
-    }
-  }
-}
-
-// Pantallas angostas: la barra deja de ser fija y su lista tiene altura propia
-@media (max-width: 860px) {
-  .folders {
-    position: static;
-    max-height: none;
-  }
-
-  .folders__list {
-    max-height: 280px;
-  }
-
-  .folders__toggle[aria-expanded='true'] .folders__chevron {
-    transform: rotate(0deg);
+    margin: 12px 4px 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
   }
 }
 
 .folder {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
+  padding: 9px 10px;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -475,19 +136,16 @@ $danger: var(--chv-danger, #ff8f7e);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
 
   &:hover {
     background: rgba(255, 255, 255, 0.06);
     color: #fff;
   }
 
-  // dentro de un contenedor con scroll, el contorno va hacia adentro para que no se recorte
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: -2px;
+  &--active {
+    background: rgba(221, 227, 146, 0.14);
+    color: $lime;
+    font-weight: 600;
   }
 
   &__name {
@@ -499,399 +157,95 @@ $danger: var(--chv-danger, #ff8f7e);
   }
 
   &__count {
-    min-width: 24px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
     font-size: 12px;
-    text-align: center;
-  }
-
-  // La carpeta activa se distingue por color, negrita y barra lateral (no solo por color)
-  &--active {
-    background: rgba(221, 227, 146, 0.12);
-    color: $lime;
-    font-weight: 600;
-
-    &:hover {
-      color: $lime;
-    }
-
-    &::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 3px;
-      height: 18px;
-      transform: translateY(-50%);
-      border-radius: 0 4px 4px 0;
-      background: $lime;
-    }
-
-    .folder__count {
-      background: rgba(221, 227, 146, 0.2);
-    }
+    color: rgba(255, 255, 255, 0.45);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .workspace,
-  .folders__chevron {
-    transition: none;
-  }
-}
-
-// Modo de alto contraste: el fondo translúcido desaparece, así que marcamos con contorno
-@media (forced-colors: active) {
-  .folder--active,
-  .pick:has(.pick__input:checked) {
-    outline: 2px solid Highlight;
-  }
-}
-
-// ── Lista ──────────────────────────────────────────
-.list {
-  display: flex;
-  flex-direction: column;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(64, 67, 78, 0.14);
-  overflow: hidden;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1.6fr) 80px 120px auto;
+.btn {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
-  transition: background-color 0.15s;
-
-  & + & {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  &__avatar {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(64, 67, 78, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: $lime;
-    font-size: 17px;
-    font-weight: 600;
-  }
-
-  &__main {
-    min-width: 0;
-  }
-
-  &__name,
-  &__user {
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__name {
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  &__user {
-    margin-top: 2px;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  &__tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 8px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: rgba(221, 227, 146, 0.1);
-    color: $lime;
-    font-size: 11px;
-    font-weight: 500;
-    vertical-align: middle;
-  }
-
-  &__category,
-  &__date {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    justify-content: flex-end;
-  }
-
-  // con la barra de carpetas al lado hay menos ancho: se ocultan columnas secundarias antes
-  @media (max-width: 1180px) {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-
-    &__category,
-    &__date {
-      display: none;
-    }
-  }
-}
-
-// ── Botones de icono ───────────────────────────────
-.icon-btn {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  background: $lime;
+  color: #16181d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
 
-  &:hover {
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--ghost {
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
   }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-  }
-
-  // estrella de favorito activa
-  &--on,
-  &--on:hover {
-    color: $lime;
-  }
-
-  &--ok {
-    color: $lime;
-    background: rgba(221, 227, 146, 0.14);
-  }
 }
 
-// ── Estado vacío ───────────────────────────────────
-.empty {
+.form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 56px 16px;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.45);
-
-  &__title {
-    margin: 8px 0 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: #fff;
-  }
-
-  &__text {
-    margin: 0;
-    font-size: 14px;
-  }
-}
-
-// ── Modal "Move to folder": radios nativos ─────────
-.pick-set {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.pick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 14px;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  // el radio nativo cubre toda la tarjeta: invisible pero enfocable y clicable
-  &__input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  &__label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__check {
-    flex: none;
-  }
-}
-
-.pick:has(.pick__input:checked) {
-  border-color: rgba(221, 227, 146, 0.5);
-  background: rgba(221, 227, 146, 0.1);
-  color: $lime;
-}
-
-.pick:has(.pick__input:focus-visible) {
-  outline: 2px solid $lime;
-  outline-offset: 2px;
-}
-
-.pick-empty {
-  margin: 16px 0 12px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-// ── Formulario de nueva carpeta ────────────────────
-.form {
-  display: grid;
   gap: 16px;
 }
 
 .field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
 .label {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .input {
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  height: 42px;
+  padding: 0 12px;
   border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   font: inherit;
-
-  &:focus {
-    outline: 2px solid $lime;
-    outline-offset: 1px;
-  }
 }
 
 .alert {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 143, 126, 0.4);
-  background: rgba(255, 143, 126, 0.1);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba($danger, 0.4);
+  background: rgba($danger, 0.1);
   color: $danger;
   font-size: 13px;
 }
 
-// ── Modal "Mover a carpeta" ────────────────────────
-// Pegar al final de tu SCSS, antes del último bloque si prefieres.
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(8, 7, 5, 0.7);
-  backdrop-filter: blur(4px);
-
-  &__panel {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 420px;
-    max-height: 80vh;
-    padding: 22px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #151618;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    color: #fff;
-  }
-
-  &__title {
-    flex: none;
-    margin: 0 0 16px;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  // la lista scrollea por dentro si hay muchas carpetas
-  &__list {
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #40434e transparent;
-
-    // reutiliza .folder de la barra lateral, con aspecto de botón de lista
-    .folder {
-      min-height: 46px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.85);
-
-      &:hover {
-        background: rgba(221, 227, 146, 0.1);
-        border-color: rgba(221, 227, 146, 0.4);
-        color: $lime;
-      }
-    }
-  }
-
-  &__empty {
-    margin: 0;
-    padding: 18px 0;
-    text-align: center;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.55);
-  }
+.modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-// Pie con los botones (lo usa el modal de mover)
-.foot {
-  flex: none;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+.modal__empty {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

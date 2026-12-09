@@ -1,15 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  heroArchiveBoxSolid,
-  heroArrowUturnLeftSolid,
-  heroCheckSolid,
-  heroClipboardDocumentSolid,
-} from '@ng-icons/heroicons/solid';
 
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { NewItemFormComponent } from '../../../vault/presentation/components/new-item.form.component';
+import { VaultItemListComponent } from '../../../vault/presentation/components/vault-item-list/vault-item-list.component';
+
 import { VaultModalService } from '../../../vault/services/vault-modal.service';
 import { FindVaultArchivedUseCase } from '../../../vault/application/use-cases/find-vault-archived/find-archived.use-case';
 import { UpdateVaultUseCase } from '../../../vault/application/use-cases/update-vault/update-vault.use-case';
@@ -21,32 +15,40 @@ import { PaginatedApiResponse } from '../../../../core/interfaces/api-response.i
 import { AuthService } from '../../../../shared/services/auth.service';
 import { UserModel } from '../../../users/domain/models/user.model';
 import { ToastService } from '../../../../shared/services/toast.service';
+import {
+  VaultListActionsConfig,
+  VaultEmptyStateConfig,
+} from '../../../vault/presentation/components/vault-item-list/types/vault-item-list.types';
 
 @Component({
   selector: 'app-archived',
   standalone: true,
-  imports: [NgIcon, DatePipe, ModalComponent, NewItemFormComponent],
-  providers: [
-    VaultModalService,
-    provideIcons({
-      heroArchiveBoxSolid,
-      heroArrowUturnLeftSolid,
-      heroCheckSolid,
-      heroClipboardDocumentSolid,
-    }),
-  ],
+  imports: [VaultItemListComponent, ModalComponent, NewItemFormComponent],
+  providers: [VaultModalService],
   templateUrl: './archived.component.html',
   styleUrl: './archived.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArchivedComponent implements OnInit {
   readonly user: UserModel | null;
-  serverError = signal<string | null>(null);
+  readonly serverError = signal<string | null>(null);
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
-  isLoading = signal<boolean>(false);
+  readonly isLoading = signal<boolean>(false);
   readonly copiedId = signal<number | null>(null);
-  private readonly pendingRestore = new Set<number>();
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly pendingUnarchive = new Set<number>();
   readonly typeLabels = VAULT_TYPE_LABELS;
+
+  readonly listActions: VaultListActionsConfig = {
+    copy: true,
+    unarchive: true,
+  };
+
+  readonly emptyState: VaultEmptyStateConfig = {
+    icon: 'heroArchiveBoxSolid',
+    title: 'No archived items yet',
+    description: 'Items you archive from your vault will appear here.',
+  };
 
   readonly archivedItems = signal<PaginatedApiResponse<VaultModel>>({
     data: [],
@@ -63,8 +65,8 @@ export class ArchivedComponent implements OnInit {
     private readonly updateVaultUseCase: UpdateVaultUseCase,
     private readonly unarchiveVaultUseCase: UnarchiveVaultUseCase,
     private readonly authService: AuthService,
-    protected readonly modalState: VaultModalService,
     private readonly toastService: ToastService,
+    protected readonly modalState: VaultModalService,
   ) {
     this.user = this.authService.currentUser();
   }
@@ -88,8 +90,8 @@ export class ArchivedComponent implements OnInit {
         error?.error?.error?.message ??
         error?.message ??
         'No se pudieron cargar los elementos archivados.';
-      this.showServerError(message);
-      this.toastService.error(message);
+      this.setServerError(message);
+      this.toastService?.error?.(message);
     } finally {
       this.isLoading.set(false);
     }
@@ -117,7 +119,7 @@ export class ArchivedComponent implements OnInit {
         id: vault.id,
       })
       .then(() => {
-        this.toastService.success('Elemento actualizado correctamente');
+        this.toastService?.success?.('Elemento actualizado correctamente');
         this.modalState.close();
         this.loadArchived();
       })
@@ -125,8 +127,8 @@ export class ArchivedComponent implements OnInit {
         console.error('Error al actualizar vault item:', error);
         const message =
           error?.error?.error?.message ?? error?.message ?? 'No se pudo actualizar el elemento.';
-        this.showServerError(message);
-        this.toastService.error(message);
+        this.setServerError(message);
+        this.toastService?.error?.(message);
       })
       .finally(() => {
         this.isLoading.set(false);
@@ -135,8 +137,8 @@ export class ArchivedComponent implements OnInit {
 
   async unarchive(item: VaultModel, event?: Event): Promise<void> {
     event?.stopPropagation();
-    if (this.pendingRestore.has(item.id)) return;
-    this.pendingRestore.add(item.id);
+    if (this.pendingUnarchive.has(item.id)) return;
+    this.pendingUnarchive.add(item.id);
 
     const previousState = this.archivedItems();
 
@@ -148,13 +150,13 @@ export class ArchivedComponent implements OnInit {
 
     try {
       await this.unarchiveVaultUseCase.execute(item.id);
-      this.toastService.success('Elemento desarchivado correctamente');
+      this.toastService?.success?.('Elemento desarchivado correctamente');
     } catch (error) {
       console.error('Error al desarchivar elemento:', error);
       this.archivedItems.set(previousState);
-      this.toastService.error('No se pudo desarchivar el elemento.');
+      this.toastService?.error?.('No se pudo desarchivar el elemento.');
     } finally {
-      this.pendingRestore.delete(item.id);
+      this.pendingUnarchive.delete(item.id);
     }
   }
 
@@ -163,17 +165,14 @@ export class ArchivedComponent implements OnInit {
     try {
       await navigator.clipboard.writeText(item.title);
       this.copiedId.set(item.id);
-      setTimeout(() => this.copiedId.set(null), 1500);
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedId.set(null), 1500);
     } catch {
       // portapapeles bloqueado
     }
   }
 
-  initial(item: VaultModel): string {
-    return item.title.charAt(0).toUpperCase();
-  }
-
-  private showServerError(message: string): void {
+  private setServerError(message: string): void {
     this.serverError.set(message);
 
     if (this.errorTimer) {

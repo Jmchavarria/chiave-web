@@ -1,15 +1,10 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  heroCheckSolid,
-  heroClipboardDocumentSolid,
-  heroStarSolid,
-} from '@ng-icons/heroicons/solid';
 
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { NewItemFormComponent } from '../../../vault/presentation/components/new-item.form.component';
 import { VaultModalService } from '../../../vault/services/vault-modal.service';
+import { VaultItemListComponent } from '../../../vault/presentation/components/vault-item-list/vault-item-list.component';
+
 import { FindVaultByUserIdUseCase } from '../../../vault/application/use-cases/find-vault-by-user-id/find-vault-by-user-id.use-case';
 import { UpdateVaultUseCase } from '../../../vault/application/use-cases/update-vault/update-vault.use-case';
 import { CreateVaultProps } from '../../../vault/domain/repositories/vault.repository';
@@ -20,19 +15,16 @@ import { IQueryParams } from '../../../../core/interfaces/query-params.interface
 import { AuthService } from '../../../../shared/services/auth.service';
 import { UserModel } from '../../../users/domain/models/user.model';
 import { ToastService } from '../../../../shared/services/toast.service';
+import {
+  VaultListActionsConfig,
+  VaultEmptyStateConfig,
+} from '../../../vault/presentation/components/vault-item-list/types/vault-item-list.types';
 
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [NgIcon, DatePipe, ModalComponent, NewItemFormComponent],
-  providers: [
-    VaultModalService,
-    provideIcons({
-      heroCheckSolid,
-      heroClipboardDocumentSolid,
-      heroStarSolid,
-    }),
-  ],
+  imports: [VaultItemListComponent, ModalComponent, NewItemFormComponent],
+  providers: [VaultModalService],
   templateUrl: './favorites.component.html',
   styleUrl: './favorites.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,12 +38,26 @@ export class FavoritesComponent implements OnInit {
 
   readonly user: UserModel | null = this.authService.currentUser();
 
-  serverError = signal<string | null>(null);
+  readonly serverError = signal<string | null>(null);
   private errorTimer: ReturnType<typeof setTimeout> | null = null;
-  isLoading = signal<boolean>(false);
+  readonly isLoading = signal<boolean>(false);
   readonly copiedId = signal<number | null>(null);
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly pendingFavorites = new Set<number>();
   readonly typeLabels = VAULT_TYPE_LABELS;
+
+  readonly listActions: VaultListActionsConfig = {
+    favorite: true,
+    copy: true,
+  };
+
+  readonly emptyState: VaultEmptyStateConfig = {
+    icon: 'heroStarSolid',
+    title: 'No favorites yet',
+    description: 'Tap the star on any item to pin it here for quick access.',
+    actionLabel: 'Go to my vault',
+    actionHref: '/vault',
+  };
 
   readonly favorites = signal<PaginatedApiResponse<VaultModel>>({
     data: [],
@@ -150,18 +156,16 @@ export class FavoritesComponent implements OnInit {
     }
   }
 
-  async copy(item: VaultModel): Promise<void> {
+  async copy(item: VaultModel, event?: Event): Promise<void> {
+    event?.stopPropagation();
     try {
       await navigator.clipboard.writeText(item.title);
       this.copiedId.set(item.id);
-      setTimeout(() => this.copiedId.set(null), 1500);
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedId.set(null), 1500);
     } catch {
       // portapapeles bloqueado
     }
-  }
-
-  initial(item: VaultModel): string {
-    return item.title.charAt(0).toUpperCase();
   }
 
   private setServerError(message: string): void {
