@@ -20,6 +20,26 @@
     (retry)="loadTrash()"
     (copy)="copy($event.item, $event.event)"
     (restore)="restoreItem($event)"
-    (deletePermanent)="deletePermanently($event)"
+    (deletePermanent)="requestDeletePermanent($event)"
   />
 </section>
+
+@if (itemToDelete(); as target) {
+  <app-modal
+    size="sm"
+    title="Delete permanently?"
+    (onCancel)="cancelDeletePermanent()"
+  >
+    <p class="modal__copy">
+      Are you sure you want to permanently delete <strong>{{ target.title }}</strong
+      >?
+    </p>
+
+    <button modal-footer type="button" class="btn btn--ghost" (click)="cancelDeletePermanent()">
+      Cancel
+    </button>
+    <button modal-footer type="button" class="btn btn--danger" (click)="confirmDeletePermanent()">
+      Delete permanently
+    </button>
+  </app-modal>
+}

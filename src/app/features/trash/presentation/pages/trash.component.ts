@@ -8,16 +8,18 @@ import { VaultModel } from '../../../vault/domain/models/vault.model';
 import { FindTrashVaultUseCase } from '../../../vault/application/use-cases/find-trash-vault/find-trash-vault.use-case';
 import { UnarchiveVaultUseCase } from '../../../vault/application/use-cases/unarchive-vault/unarchive-vault.use-case';
 import { VaultItemListComponent } from '../../../vault/presentation/components/vault-item-list/vault-item-list.component';
-import { DeletePermanentVaultUseCase } from '../../../vault/application/use-cases/delete-vault/delete-permanent-vault.use.case';
+
+import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import {
-  VaultListActionsConfig,
   VaultEmptyStateConfig,
+  VaultListActionsConfig,
 } from '../../../vault/presentation/components/vault-item-list/types/vault-item-list.types';
+import { DeletePermanentVaultUseCase } from '../../../vault/application/use-cases/delete-vault/delete-permanent-vault.use.case';
 
 @Component({
   selector: 'app-trash',
   standalone: true,
-  imports: [VaultItemListComponent],
+  imports: [VaultItemListComponent, ModalComponent],
   templateUrl: './trash.component.html',
   styleUrl: './trash.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +33,7 @@ export class TrashComponent implements OnInit {
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly pendingIds = new Set<number>();
   readonly typeLabels = VAULT_TYPE_LABELS;
+  readonly itemToDelete = signal<VaultModel | null>(null);
 
   readonly listActions: VaultListActionsConfig = {
     copy: true,
@@ -112,6 +115,24 @@ export class TrashComponent implements OnInit {
     } finally {
       this.pendingIds.delete(item.id);
     }
+  }
+
+  requestDeletePermanent(item: VaultModel): void {
+    console.log('si está funcionando');
+    if (this.pendingIds.has(item.id)) return;
+    this.itemToDelete.set(item);
+  }
+
+  cancelDeletePermanent(): void {
+    this.itemToDelete.set(null);
+  }
+
+  async confirmDeletePermanent(): Promise<void> {
+    const item = this.itemToDelete();
+    if (!item) return;
+
+    this.itemToDelete.set(null);
+    await this.deletePermanently(item);
   }
 
   async deletePermanently(item: VaultModel): Promise<void> {

@@ -45,15 +45,12 @@ export class ModalComponent {
 
   constructor() {
     // Autoselect primera pestaña si no hay una activa
-    effect(
-      () => {
-        const currentTabs = this.tabs();
-        if (currentTabs.length > 0 && !this.activeTab()) {
-          this.activeTab.set(currentTabs[0].id);
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const currentTabs = this.tabs();
+      if (currentTabs.length > 0 && !this.activeTab()) {
+        this.activeTab.set(currentTabs[0].id);
+      }
+    });
   }
 
   // Cierra solo si el clic empieza en el fondo, no dentro de la tarjeta.

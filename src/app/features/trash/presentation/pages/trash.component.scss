@@ -1,3 +1,6 @@
+$lime: var(--chv-lime, #dde392);
+$danger: #ff8f7e;
+
 :host {
   display: block;
 }
@@ -27,7 +30,73 @@
 
   &__sub {
     margin: 6px 0 0;
-    font-size: 14px;
+    font-size: 14px;  
     color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.modal__copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+
+  strong {
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: $lime;
+  color: #141519;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--ghost {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+  }
+
+  &--danger {
+    border-color: rgba($danger, 0.35);
+    background: rgba($danger, 0.16);
+    color: $danger;
+
+    &:hover:not(:disabled) {
+      background: rgba($danger, 0.26);
+      border-color: rgba($danger, 0.55);
+      color: #ffd5ce;
+    }
   }
 }
